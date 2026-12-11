@@ -1,0 +1,105 @@
+import tkinter as tk
+from tkinter import messagebox, ttk
+
+# ==========================================
+# ФИКСИРОВАННЫЕ ПАРЫ (КТО КОМУ ДАРИТ)
+# ==========================================
+# Здесь написано: "Кто дарит": "Кому дарит"
+# Вы можете менять эти пары как угодно. 
+# Главное — не допускайте, чтобы человек дарил сам себе.
+ПАРЫ = {
+    "Ольга": "Владимир",
+    "Владимир": "Мария",
+    "Мария": "Варвара",
+    "Варвара": "Павел",
+    "Павел": "Пётр",
+    "Пётр": "Степан",
+    "Степан": "Сергей",
+    "Сергей": "Максим",
+    "Максим": "Маргарита",
+    "Маргарита": "Ольга"
+}
+
+# Список участников берем из ключей словаря
+УЧАСТНИКИ = list(ПАРЫ.keys())
+
+# ==========================================
+# ИНТЕРФЕЙС ПРИЛОЖЕНИЯ (НОВОГОДНИЙ, БЕЗ ЭМОДЗИ)
+# ==========================================
+BG_COLOR = "#F0F8FF"      # Очень светлый зимний голубой
+TEXT_COLOR = "#003366"    # Тёмно-синий
+BTN_BLUE = "#00796B"      # Тёмно-зелёный (еловый)
+BTN_RED = "#D32F2F"       # Новогодний красный
+BTN_TEXT_COLOR = "white"
+
+root = tk.Tk()
+root.title("Тайный Санта")
+root.geometry("400x550")
+root.configure(bg=BG_COLOR)
+
+# Стили для выпадающего списка
+style = ttk.Style()
+style.theme_use('clam')
+style.configure("TCombobox", fieldbackground="white", background="white", padding=5)
+
+# --- Экран 1: Вход ---
+frame_login = tk.Frame(root, bg=BG_COLOR)
+frame_login.pack(expand=True, fill='both')
+
+tk.Label(frame_login, text="", bg=BG_COLOR).pack(expand=True) # Центрирование
+
+tk.Label(frame_login, text="Тайный Санта", font=('Arial', 26, 'bold'), bg=BG_COLOR, fg=BTN_RED).pack(pady=(0, 10))
+tk.Label(frame_login, text="Новогодняя жеребьёвка", font=('Arial', 14, 'italic'), bg=BG_COLOR, fg="#555").pack(pady=(0, 40))
+
+tk.Label(frame_login, text="Выберите своё имя из списка:", font=('Arial', 14), bg=BG_COLOR, fg=TEXT_COLOR).pack(pady=10)
+
+combo_name = ttk.Combobox(frame_login, values=УЧАСТНИКИ, font=('Arial', 16), state="readonly", justify='center')
+combo_name.pack(pady=5, ipady=5)
+
+btn_show = tk.Button(frame_login, text="Узнать мою пару", command=lambda: check_name(),
+          bg=BTN_RED, fg=BTN_TEXT_COLOR, font=('Arial', 16, 'bold'), 
+          relief='raised', bd=3, activebackground="#B71C1C", activeforeground="white")
+btn_show.pack(pady=30, fill='x', padx=40)
+
+tk.Label(frame_login, text="", bg=BG_COLOR).pack(expand=True) # Центрирование
+
+def check_name():
+    name = combo_name.get()
+    if not name:
+        messagebox.showwarning("Внимание", "Пожалуйста, выберите своё имя из списка.")
+        return
+    
+    frame_login.pack_forget()
+    frame_result.pack(expand=True, fill='both')
+    
+    target = ПАРЫ[name]
+    
+    lbl_result.config(text=f"{name},\n\nтвой подарок\nждёт:\n\n{target}")
+    combo_name.set('')
+
+# --- Экран 2: Результат ---
+frame_result = tk.Frame(root, bg=BG_COLOR)
+
+tk.Label(frame_result, text="", bg=BG_COLOR).pack(expand=True) # Центрирование
+
+tk.Label(frame_result, text="Тайна раскрыта!", font=('Arial', 22, 'bold'), bg=BG_COLOR, fg=BTN_RED).pack(pady=(0, 10))
+tk.Label(frame_result, text="Только никому не говори!", font=('Arial', 12), bg=BG_COLOR, fg="#555").pack()
+
+lbl_result = tk.Label(frame_result, text="", font=('Arial', 20, 'bold'), bg=BG_COLOR, fg=BTN_BLUE, justify='center')
+lbl_result.pack(pady=30, expand=True)
+
+def go_back():
+    frame_result.pack_forget()
+    frame_login.pack(expand=True, fill='both')
+
+btn_hide = tk.Button(frame_result, text="Передать телефон дальше", command=go_back,
+          bg=BTN_BLUE, fg=BTN_TEXT_COLOR, font=('Arial', 14, 'bold'), 
+          relief='raised', bd=3, activebackground="#004D40", activeforeground="white")
+btn_hide.pack(pady=30, fill='x', padx=30)
+
+tk.Label(frame_result, text="С Новым Годом!", font=('Arial', 14), bg=BG_COLOR, fg="#1E88E5").pack(pady=(0, 40))
+
+tk.Label(frame_result, text="", bg=BG_COLOR).pack(expand=True) # Центрирование
+
+
+root.mainloop()
